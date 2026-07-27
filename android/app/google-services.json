@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1181605814",
+    "project_id": "budget-tracker-applicati-2db25",
+    "storage_bucket": "budget-tracker-applicati-2db25.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1181605814:android:2969ab402910b98491ab17",
+        "android_client_info": {
+          "package_name": "com.sritarun.budget_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1181605814-quitgta2qdt8fje1orvorpa7p9253de1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sritarun.budget_tracker",
+            "certificate_hash": "82593038e1f8465abf18193824cfb17f3415a34c"
+          }
+        },
+        {
+          "client_id": "1181605814-eer1uve1njr87c2mmi807f1kg25iis8f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7O3WWvejuckBRv015lDtA4UtaYmxAkYU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1181605814-eer1uve1njr87c2mmi807f1kg25iis8f.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1181605814-h0dema8at9fej2a2d7f4g73b829fb05d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sritarun.budgetTracker"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

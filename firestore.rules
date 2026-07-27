@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// ---------------------------------------------------------------------
+// Multi-user: every document lives under users/{userId}/... and only the
+// signed-in owner of that uid can read or write it. There's no separate
+// "profile" document at users/{userId} itself — the parent doc only
+// exists implicitly as a container for the subcollections below, which
+// is why there's no top-level `match /users/{userId}` rule.
+// ---------------------------------------------------------------------
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/transactions/{transactionId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /users/{userId}/budgets/{budgetId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

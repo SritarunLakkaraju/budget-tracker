@@ -1,0 +1,56 @@
+name: budget_tracker
+description: "A personal budget tracker with animated Material 3 UI, backed by Firestore."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Firebase — Firestore for data, Auth + Google Sign-In so each user
+  # only ever sees their own transactions/budgets.
+  firebase_core: ^3.8.0
+  cloud_firestore: ^5.5.0
+  firebase_auth: ^5.3.3
+  google_sign_in: ^7.0.0
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # Charts
+  fl_chart: ^0.69.2
+
+  # Animation
+  flutter_animate: ^4.5.2
+
+  # Typography & formatting
+  google_fonts: ^6.2.1
+  intl: ^0.20.2
+
+  # Utilities
+  uuid: ^4.5.1
+  collection: ^1.19.0
+
+  # AI analytics — raw HTTP client for the Gemini API (no official Dart SDK)
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true

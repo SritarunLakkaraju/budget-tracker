@@ -6,7 +6,12 @@ import '../../constants/ai_constants.dart';
 import '../../models/ai_insights.dart';
 import '../../providers/ai_insights_provider.dart';
 import '../../providers/firestore_providers.dart';
+import '../../constants/app_constants.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/fx/motion.dart';
+import '../../widgets/fx/surface_card.dart';
+import '../../widgets/fx/soft_icon.dart';
+import '../../widgets/fx/soft_illustration.dart';
 
 /// A separate AI-powered analytics tab: sends a summary of the full
 /// transaction history (aggregates + recent items — see
@@ -27,7 +32,7 @@ class AiAnalyticsScreen extends ConsumerWidget {
       body: !AiConstants.hasApiKey
           ? const _NoApiKeyState()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, AppConstants.navClearance),
               children: [
                 Text(
                   'Ask Gemini to analyze all $transactionCount of your transactions '
@@ -47,12 +52,27 @@ class AiAnalyticsScreen extends ConsumerWidget {
             ),
       floatingActionButton: !AiConstants.hasApiKey
           ? null
-          : FloatingActionButton.extended(
-              onPressed: insightsState.isLoading
-                  ? null
-                  : () => ref.read(aiInsightsProvider.notifier).generate(),
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(insightsState.valueOrNull == null ? 'Generate insights' : 'Regenerate'),
+          : Padding(
+              padding: const EdgeInsets.only(bottom: AppConstants.fabNavOffset),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: FloatingActionButton.extended(
+                  onPressed: insightsState.isLoading
+                      ? null
+                      : () => ref.read(aiInsightsProvider.notifier).generate(),
+                  icon: const Icon(Icons.auto_awesome_rounded),
+                  label: Text(insightsState.valueOrNull == null ? 'Generate insights' : 'Regenerate'),
+                ),
+              ),
             ),
     );
   }
@@ -68,17 +88,7 @@ class _IdleState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
         children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-            child: Icon(Icons.auto_awesome_rounded, size: 40, color: scheme.onPrimaryContainer),
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(
-                begin: 0,
-                end: -8,
-                duration: 1600.ms,
-                curve: Curves.easeInOut,
-              ),
+          const SoftIllustration(icon: Icons.auto_awesome_rounded, size: 190),
           const SizedBox(height: 20),
           Text(
             'No insights yet',
@@ -105,7 +115,7 @@ class _LoadingState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 64),
       child: Column(
         children: [
-          const CircularProgressIndicator(),
+          const SoftIllustration(icon: Icons.psychology_rounded, size: 170),
           const SizedBox(height: 20),
           Text(
             'Analyzing your transactions…',
@@ -130,7 +140,8 @@ class _ErrorState extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: money.expenseContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: money.expense.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,28 +186,32 @@ class _InsightsResult extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         // Summary card
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(24),
+        SurfaceCard(
+          tint: scheme.primary,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SoftIcon(icon: Icons.psychology_rounded, color: scheme.primary, size: 40),
+              const SizedBox(width: 14),
+              Expanded(child: Text(insights.summary, style: Theme.of(context).textTheme.bodyLarge)),
+            ],
           ),
-          child: Text(insights.summary, style: Theme.of(context).textTheme.bodyLarge),
-        ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.06, end: 0),
+        ).revealScale(),
         const SizedBox(height: 20),
         if (insights.highlights.isNotEmpty) ...[
-          Text('Highlights', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SectionTitle('Highlights'),
           const SizedBox(height: 12),
           ...List.generate(insights.highlights.length, (index) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+            return SurfaceCard(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              radius: 18,
               child: _BulletRow(
                 icon: Icons.insights_rounded,
-                iconColor: scheme.primary,
+                iconColor: scheme.tertiary,
                 text: insights.highlights[index],
               ),
-            ).animate().fadeIn(delay: (60 * index).ms, duration: 300.ms).slideX(begin: 0.05, end: 0);
+            ).reveal(index + 1);
           }),
           const SizedBox(height: 20),
         ],
@@ -210,18 +225,18 @@ class _InsightsResult extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [scheme.primary.withValues(alpha: 0.14), money.income.withValues(alpha: 0.10)],
+                colors: [money.incomeContainer, money.card],
               ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: money.income.withValues(alpha: 0.3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.lightbulb_rounded, color: scheme.primary),
-                    const SizedBox(width: 8),
+                    SoftIcon(icon: Icons.lightbulb_rounded, color: money.warning, size: 34),
+                    const SizedBox(width: 12),
                     Text(
                       'AI Suggestions',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -241,7 +256,7 @@ class _InsightsResult extends StatelessWidget {
                 }),
               ],
             ),
-          ).animate().fadeIn(delay: 200.ms, duration: 400.ms).slideY(begin: 0.08, end: 0),
+          ).reveal(insights.highlights.length + 1),
         ],
         const SizedBox(height: 80),
       ],
@@ -289,7 +304,7 @@ class _NoApiKeyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.key_off_rounded, size: 48, color: scheme.onSurfaceVariant),
+            const SoftIllustration(icon: Icons.key_rounded, size: 180),
             const SizedBox(height: 16),
             Text(
               'AI Analytics needs an API key',

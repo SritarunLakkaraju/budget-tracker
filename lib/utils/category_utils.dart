@@ -27,27 +27,27 @@ class CategoryUtils {
   };
 
   static const Map<String, Color> _colors = {
-    'Food': Color(0xFFFF9F43),
-    'Groceries': Color(0xFF2ECC71),
-    'Rent': Color(0xFF9B59B6),
-    'Transport': Color(0xFF3498DB),
-    'Shopping': Color(0xFFE84393),
-    'Entertainment': Color(0xFFE74C3C),
-    'Health': Color(0xFF1ABC9C),
-    'Utilities': Color(0xFFF1C40F),
-    'Education': Color(0xFF5758BB),
-    'Travel': Color(0xFF00B8D9),
-    'Salary': Color(0xFF1F9D55),
-    'Freelance': Color(0xFF6C5CE7),
-    'Investment': Color(0xFF00A86B),
-    'Gift': Color(0xFFFF6B9D),
-    'Refund': Color(0xFF74B9FF),
-    'Other': Color(0xFF95A5A6),
+    'Food': Color(0xFFE39B6B),
+    'Groceries': Color(0xFF6DB38C),
+    'Rent': Color(0xFF9A88C9),
+    'Transport': Color(0xFF6E9BD1),
+    'Shopping': Color(0xFFD987A8),
+    'Entertainment': Color(0xFFD97C7C),
+    'Health': Color(0xFF5DB5A8),
+    'Utilities': Color(0xFFD4AC55),
+    'Education': Color(0xFF7F8CCF),
+    'Travel': Color(0xFF5FAFC9),
+    'Salary': Color(0xFF4FA88A),
+    'Freelance': Color(0xFF8F86C9),
+    'Investment': Color(0xFF5AA58C),
+    'Gift': Color(0xFFDB8FB0),
+    'Refund': Color(0xFF7DAAD6),
+    'Other': Color(0xFF98A2B3),
   };
 
   static IconData iconFor(String category) =>
       _icons[category] ?? Icons.category_rounded;
 
   static Color colorFor(String category) =>
-      _colors[category] ?? const Color(0xFF95A5A6);
+      _colors[category] ?? const Color(0xFF98A2B3);
 }

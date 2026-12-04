@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../constants/app_constants.dart';
@@ -13,6 +12,9 @@ import '../../utils/category_utils.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/budget_progress_bar.dart';
 import '../../widgets/month_selector.dart';
+import '../../widgets/fx/motion.dart';
+import '../../widgets/fx/surface_card.dart';
+import '../../widgets/fx/soft_icon.dart';
 
 /// Lets the user set a monthly spending limit per category and see live
 /// progress against it. Reuses the same [selectedMonthProvider] as Home
@@ -31,7 +33,7 @@ class BudgetsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Budgets')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, AppConstants.navClearance),
         children: [
           MonthSelector(
             month: month,
@@ -67,7 +69,7 @@ class BudgetsScreen extends ConsumerWidget {
                   currentLimit: hasBudget ? budget.monthlyLimit : null,
                 ),
               ),
-            ).animate().fadeIn(delay: (40 * index).ms, duration: 300.ms).slideY(begin: 0.05, end: 0);
+            ).reveal(index, staggerMs: 45);
           }),
         ],
       ),
@@ -136,36 +138,37 @@ class _BudgetCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final color = CategoryUtils.colorFor(category);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return SurfaceCard(
+      padding: const EdgeInsets.all(16),
+      radius: 22,
+      tint: hasBudget ? color : null,
       child: hasBudget
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: BudgetProgressBar(progress: progress)),
                 const SizedBox(width: 8),
-                IconButton(
+                IconButton.filledTonal(
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit_rounded, size: 20),
+                  icon: const Icon(Icons.edit_rounded, size: 18),
                   tooltip: 'Edit limit',
                 ),
               ],
             )
           : Row(
               children: [
-                Icon(CategoryUtils.iconFor(category), color: CategoryUtils.colorFor(category)),
-                const SizedBox(width: 12),
+                SoftIcon(icon: CategoryUtils.iconFor(category), color: color, size: 38),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(category, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                 ),
-                TextButton(onPressed: onEdit, child: const Text('Set limit')),
+                FilledButton.tonalIcon(
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Set limit'),
+                ),
               ],
             ),
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import 'fx/soft_icon.dart';
+
 import '../models/budget_progress.dart';
 import '../theme/app_theme.dart';
 import '../utils/category_utils.dart';
@@ -31,8 +33,8 @@ class BudgetProgressBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(CategoryUtils.iconFor(progress.category), size: 18, color: baseColor),
-            const SizedBox(width: 8),
+            SoftIcon(icon: CategoryUtils.iconFor(progress.category), color: baseColor, size: 30),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 progress.category,
@@ -49,23 +51,31 @@ class BudgetProgressBar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Stack(
-            children: [
-              Container(height: 10, color: scheme.surfaceContainerHighest),
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: progress.clampedFraction),
-                duration: const Duration(milliseconds: 800),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) {
-                  return FractionallySizedBox(
-                    widthFactor: value,
-                    child: Container(height: 10, color: barColor),
-                  );
-                },
-              ),
-            ],
+        Container(
+          height: 8,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: progress.clampedFraction),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) {
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: value,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 400),
+                    decoration: BoxDecoration(
+                      color: barColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
         if (progress.isOverBudget) ...[
@@ -80,20 +90,16 @@ class BudgetProgressBar extends StatelessWidget {
 
     if (!progress.isOverBudget) return content;
 
-    // One-shot warning pulse: a gentle horizontal shake plus a color flash,
-    // played once when an over-budget row first appears on screen.
-    return content
-        .animate(onPlay: (c) => c.forward())
-        .shake(hz: 3, duration: 500.ms, curve: Curves.easeInOut)
-        .custom(
-          duration: 900.ms,
-          curve: Curves.easeOut,
+    // Over budget: a single soft rose wash fades in behind the row.
+    return content.animate().custom(
+          duration: 700.ms,
+          curve: Curves.easeOutCubic,
           builder: (context, value, child) => DecoratedBox(
             decoration: BoxDecoration(
-              color: money.expenseContainer.withValues(alpha: (1 - value) * 0.5),
+              color: money.expenseContainer.withValues(alpha: value * 0.6),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: child,
+            child: Padding(padding: const EdgeInsets.all(2), child: child),
           ),
         );
   }

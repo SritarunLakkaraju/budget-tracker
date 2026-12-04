@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Custom color roles that Material 3's [ColorScheme] doesn't provide out of
-/// the box: the income (green) and expense (red/coral) accent families.
+/// Color roles Material 3's [ColorScheme] doesn't provide out of the box:
+/// the income (soft mint) and expense (soft rose) families, plus the card
+/// and background surfaces of the "Mist Blue" palette.
 ///
-/// Registered as a [ThemeExtension] so `Theme.of(context).extension<MoneyColors>()`
-/// gives the right shade automatically in both light and dark mode.
+/// Registered as a [ThemeExtension] so `context.moneyColors` gives the right
+/// shade automatically in both light and dark mode.
 @immutable
 class MoneyColors extends ThemeExtension<MoneyColors> {
   const MoneyColors({
@@ -16,6 +17,10 @@ class MoneyColors extends ThemeExtension<MoneyColors> {
     required this.onExpenseContainer,
     required this.warning,
     required this.warningContainer,
+    required this.card,
+    required this.cardBorder,
+    required this.background,
+    required this.shadow,
   });
 
   final Color income;
@@ -27,26 +32,46 @@ class MoneyColors extends ThemeExtension<MoneyColors> {
   final Color warning;
   final Color warningContainer;
 
+  /// Card / panel fill.
+  final Color card;
+
+  /// Hairline border around cards.
+  final Color cardBorder;
+
+  /// Page background behind everything.
+  final Color background;
+
+  /// Tint used for the soft card shadow.
+  final Color shadow;
+
   static const light = MoneyColors(
-    income: Color(0xFF1F9D55),
-    incomeContainer: Color(0xFFD6F5E3),
-    onIncomeContainer: Color(0xFF0B4A26),
-    expense: Color(0xFFE0554E),
-    expenseContainer: Color(0xFFFCE0DE),
-    onExpenseContainer: Color(0xFF6B120D),
-    warning: Color(0xFFE8A317),
-    warningContainer: Color(0xFFFCEBC2),
+    income: Color(0xFF4FA88A),
+    incomeContainer: Color(0xFFE3F3EC),
+    onIncomeContainer: Color(0xFF1F5442),
+    expense: Color(0xFFD9787F),
+    expenseContainer: Color(0xFFFAE8E9),
+    onExpenseContainer: Color(0xFF6E2B31),
+    warning: Color(0xFFE0A75E),
+    warningContainer: Color(0xFFFBF0DF),
+    card: Color(0xFFFFFFFF),
+    cardBorder: Color(0xFFE6EAF0),
+    background: Color(0xFFF4F6F9),
+    shadow: Color(0xFF1E2430),
   );
 
   static const dark = MoneyColors(
-    income: Color(0xFF4ADE80),
-    incomeContainer: Color(0xFF15422A),
-    onIncomeContainer: Color(0xFFB6F2CE),
-    expense: Color(0xFFFF6B60),
-    expenseContainer: Color(0xFF4A211E),
-    onExpenseContainer: Color(0xFFFFD8D4),
-    warning: Color(0xFFFBC02D),
-    warningContainer: Color(0xFF453510),
+    income: Color(0xFF6CC3A3),
+    incomeContainer: Color(0xFF1D3530),
+    onIncomeContainer: Color(0xFFC4EADB),
+    expense: Color(0xFFE8959B),
+    expenseContainer: Color(0xFF3A2427),
+    onExpenseContainer: Color(0xFFF6D3D6),
+    warning: Color(0xFFE8B979),
+    warningContainer: Color(0xFF3A3020),
+    card: Color(0xFF1A1F27),
+    cardBorder: Color(0xFF262C36),
+    background: Color(0xFF12151B),
+    shadow: Color(0xFF000000),
   );
 
   @override
@@ -59,6 +84,10 @@ class MoneyColors extends ThemeExtension<MoneyColors> {
     Color? onExpenseContainer,
     Color? warning,
     Color? warningContainer,
+    Color? card,
+    Color? cardBorder,
+    Color? background,
+    Color? shadow,
   }) {
     return MoneyColors(
       income: income ?? this.income,
@@ -69,28 +98,33 @@ class MoneyColors extends ThemeExtension<MoneyColors> {
       onExpenseContainer: onExpenseContainer ?? this.onExpenseContainer,
       warning: warning ?? this.warning,
       warningContainer: warningContainer ?? this.warningContainer,
+      card: card ?? this.card,
+      cardBorder: cardBorder ?? this.cardBorder,
+      background: background ?? this.background,
+      shadow: shadow ?? this.shadow,
     );
   }
 
   @override
   MoneyColors lerp(ThemeExtension<MoneyColors>? other, double t) {
     if (other is! MoneyColors) return this;
+    Color l(Color a, Color b) => Color.lerp(a, b, t)!;
     return MoneyColors(
-      income: Color.lerp(income, other.income, t)!,
-      incomeContainer: Color.lerp(incomeContainer, other.incomeContainer, t)!,
-      onIncomeContainer:
-          Color.lerp(onIncomeContainer, other.onIncomeContainer, t)!,
-      expense: Color.lerp(expense, other.expense, t)!,
-      expenseContainer:
-          Color.lerp(expenseContainer, other.expenseContainer, t)!,
-      onExpenseContainer:
-          Color.lerp(onExpenseContainer, other.onExpenseContainer, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
-      warningContainer:
-          Color.lerp(warningContainer, other.warningContainer, t)!,
+      income: l(income, other.income),
+      incomeContainer: l(incomeContainer, other.incomeContainer),
+      onIncomeContainer: l(onIncomeContainer, other.onIncomeContainer),
+      expense: l(expense, other.expense),
+      expenseContainer: l(expenseContainer, other.expenseContainer),
+      onExpenseContainer: l(onExpenseContainer, other.onExpenseContainer),
+      warning: l(warning, other.warning),
+      warningContainer: l(warningContainer, other.warningContainer),
+      card: l(card, other.card),
+      cardBorder: l(cardBorder, other.cardBorder),
+      background: l(background, other.background),
+      shadow: l(shadow, other.shadow),
     );
   }
 }
 
-/// Brand seed color used to derive the whole Material 3 palette.
-const Color kSeedColor = Color(0xFF4F6BFF);
+/// Brand seed color (dusty blue) used to derive the Material 3 palette.
+const Color kSeedColor = Color(0xFF5B7DB1);

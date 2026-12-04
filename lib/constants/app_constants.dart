@@ -48,4 +48,9 @@ class AppConstants {
   static const double radiusLarge = 24;
   static const double radiusMedium = 16;
   static const double radiusSmall = 12;
+
+  /// Bottom space every tab leaves so content (and FABs) clear the
+  /// floating glass nav bar.
+  static const double navClearance = 120;
+  static const double fabNavOffset = 92;
 }

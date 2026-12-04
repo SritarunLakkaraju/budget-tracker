@@ -4,16 +4,13 @@ import '../models/transaction_model.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
 import 'category_icon_circle.dart';
+import 'fx/press_scale.dart';
 
-/// A single transaction row: category icon circle, title + optional note,
-/// and a signed, color-coded amount. Shared by the Home "recent" preview
-/// and the full Transactions list.
+/// A single transaction row: tinted category icon, title + note, and a
+/// signed, color-coded amount, on a card that gently gives under the
+/// finger ([PressScale]). Shared by Home and the full history list.
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({
-    super.key,
-    required this.transaction,
-    this.onTap,
-  });
+  const TransactionTile({super.key, required this.transaction, this.onTap});
 
   final TransactionModel transaction;
   final VoidCallback? onTap;
@@ -21,19 +18,24 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final money = context.moneyColors;
-    final amountColor = transaction.isIncome ? money.income : money.expense;
+    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final amountColor = transaction.isIncome ? money.income : scheme.onSurface;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: PressScale(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: money.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: money.cardBorder),
+          ),
           child: Row(
             children: [
-              CategoryIconCircle(category: transaction.category),
+              CategoryIconCircle(category: transaction.category, size: 42),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -41,38 +43,27 @@ class TransactionTile extends StatelessWidget {
                   children: [
                     Text(
                       transaction.title,
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (transaction.note.isNotEmpty)
-                      Text(
-                        transaction.note,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      )
-                    else
-                      Text(
-                        transaction.category,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                    const SizedBox(height: 2),
+                    Text(
+                      transaction.note.isNotEmpty ? transaction.note : transaction.category,
+                      style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               Text(
-                CurrencyFormatter.formatSigned(
-                  transaction.amount,
-                  isIncome: transaction.isIncome,
-                ),
-                style: textTheme.titleMedium?.copyWith(
+                CurrencyFormatter.formatSigned(transaction.amount, isIncome: transaction.isIncome),
+                style: textTheme.titleSmall?.copyWith(
                   color: amountColor,
                   fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],

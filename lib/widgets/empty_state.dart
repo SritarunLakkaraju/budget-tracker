@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// Friendly placeholder shown whenever a list has nothing to display yet
-/// (no transactions this month, no budgets set, etc). The icon gently
-/// bobs up and down on a loop, with the whole block fading + sliding in
-/// once when it first appears.
+import 'fx/soft_illustration.dart';
+
+/// Friendly placeholder shown whenever a list has nothing to display yet:
+/// a small calm illustration with the copy fading in underneath.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -22,22 +22,12 @@ class EmptyState extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 32),
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 40, color: scheme.onPrimaryContainer),
-          )
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .moveY(begin: 0, end: -8, duration: 1600.ms, curve: Curves.easeInOut),
-          const SizedBox(height: 20),
+          SoftIllustration(icon: icon, size: 140),
+          const SizedBox(height: 16),
           Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -51,6 +41,9 @@ class EmptyState extends StatelessWidget {
           ),
         ],
       ),
-    ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.08, end: 0, curve: Curves.easeOut);
+    )
+        .animate()
+        .fadeIn(duration: 450.ms, curve: Curves.easeOutCubic)
+        .moveY(begin: 12, end: 0, duration: 500.ms, curve: Curves.easeOutCubic);
   }
 }

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// The Home screen's "add transaction" FAB. Scales down and rotates a
-/// quarter turn on press, then springs back — a small tactile flourish
-/// on top of the standard Material ripple.
+import '../theme/app_theme.dart';
+import 'fx/press_scale.dart';
+
+/// The "add transaction" button: a dusty-blue rounded square with a soft
+/// shadow. It gives slightly under the finger, and the plus turns a quarter
+/// turn as the sheet opens.
 class AnimatedFab extends StatefulWidget {
   const AnimatedFab({super.key, required this.onPressed});
 
@@ -12,44 +16,45 @@ class AnimatedFab extends StatefulWidget {
   State<AnimatedFab> createState() => _AnimatedFabState();
 }
 
-class _AnimatedFabState extends State<AnimatedFab> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 350),
-    lowerBound: 0,
-    upperBound: 1,
-  );
+class _AnimatedFabState extends State<AnimatedFab> {
+  double _turns = 0;
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handleTap() async {
-    await _controller.forward();
-    await _controller.reverse();
+  void _handleTap() {
+    HapticFeedback.lightImpact();
+    setState(() => _turns += 0.25);
     widget.onPressed();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final scale = 1 - (_controller.value * 0.15);
-        final turns = _controller.value * 0.125; // eighth turn, snappy not silly
-        return Transform.scale(
-          scale: scale,
-          child: Transform.rotate(
-            angle: turns * 6.28318,
-            child: child,
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: 'Add transaction',
+      child: PressScale(
+        pressedScale: 0.92,
+        onTap: _handleTap,
+        child: Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            color: scheme.primary,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: scheme.primary.withValues(alpha: context.isDarkMode ? 0.3 : 0.35),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-        );
-      },
-      child: FloatingActionButton(
-        onPressed: _handleTap,
-        child: const Icon(Icons.add_rounded, size: 28),
+          child: AnimatedRotation(
+            turns: _turns,
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+            child: Icon(Icons.add_rounded, size: 28, color: scheme.onPrimary),
+          ),
+        ),
       ),
     );
   }

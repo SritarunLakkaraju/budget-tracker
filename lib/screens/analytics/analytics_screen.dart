@@ -11,6 +11,9 @@ import '../../widgets/charts/daily_spending_line_chart.dart';
 import '../../widgets/charts/income_expense_bar_chart.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/month_selector.dart';
+import '../../constants/app_constants.dart';
+import '../../widgets/fx/motion.dart';
+import '../../widgets/fx/surface_card.dart';
 
 /// Insights tab: category donut, 6-month income/expense comparison, a
 /// daily spending trend line, and per-category budget progress — all for
@@ -30,7 +33,7 @@ class AnalyticsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, AppConstants.navClearance),
         children: [
           MonthSelector(
             month: month,
@@ -41,17 +44,17 @@ class AnalyticsScreen extends ConsumerWidget {
           _SectionCard(
             title: 'Spending by category',
             child: CategoryDonutChart(categoryTotals: categoryTotals),
-          ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.06, end: 0),
+          ).reveal(0),
           const SizedBox(height: 20),
           _SectionCard(
             title: 'Income vs. expense — last 6 months',
             child: IncomeExpenseBarChart(months: last6Months),
-          ).animate().fadeIn(delay: 80.ms, duration: 350.ms).slideY(begin: 0.06, end: 0),
+          ).reveal(1),
           const SizedBox(height: 20),
           _SectionCard(
             title: 'Daily spending trend',
             child: DailySpendingLineChart(dailyTotals: dailyTotals),
-          ).animate().fadeIn(delay: 160.ms, duration: 350.ms).slideY(begin: 0.06, end: 0),
+          ).reveal(2),
           const SizedBox(height: 20),
           _SectionCard(
             title: 'Budget progress',
@@ -75,7 +78,7 @@ class AnalyticsScreen extends ConsumerWidget {
                       );
                     }),
                   ),
-          ).animate().fadeIn(delay: 240.ms, duration: 350.ms).slideY(begin: 0.06, end: 0),
+          ).reveal(3),
         ],
       ),
     );
@@ -90,18 +93,12 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(24),
-      ),
+    return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 16),
+          SectionTitle(title),
+          const SizedBox(height: 18),
           child,
         ],
       ),

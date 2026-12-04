@@ -50,7 +50,7 @@ class DailySpendingLineChart extends StatelessWidget {
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => scheme.inverseSurface,
+              getTooltipColor: (_) => scheme.surfaceContainerHighest,
             ),
           ),
           lineBarsData: [
@@ -59,13 +59,26 @@ class DailySpendingLineChart extends StatelessWidget {
               isCurved: true,
               color: scheme.primary,
               barWidth: 3,
-              dotData: const FlDotData(show: false),
+              isStrokeCapRound: true,
+              dotData: FlDotData(
+                show: true,
+                checkToShowDot: (spot, bar) => spot.y == maxValue && maxValue > 0,
+                getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
+                  radius: 5,
+                  color: Colors.white,
+                  strokeWidth: 3,
+                  strokeColor: scheme.primary,
+                ),
+              ),
               belowBarData: BarAreaData(
                 show: true,
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [scheme.primary.withValues(alpha: 0.28), scheme.primary.withValues(alpha: 0.0)],
+                  colors: [
+                    scheme.primary.withValues(alpha: 0.18),
+                    scheme.primary.withValues(alpha: 0.0),
+                  ],
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../constants/app_constants.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/month_provider.dart';
 import '../../providers/nav_provider.dart';
@@ -11,6 +12,8 @@ import '../../widgets/animated_fab.dart';
 import '../../widgets/balance_card.dart';
 import '../../widgets/category_summary_chip.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/fx/motion.dart';
+import '../../widgets/fx/surface_card.dart';
 import '../../widgets/month_selector.dart';
 import '../../widgets/transaction_tile.dart';
 import '../add_transaction/add_transaction_sheet.dart';
@@ -30,10 +33,30 @@ class HomeScreen extends ConsumerWidget {
     final categoryTotals = ref.watch(categoryExpenseSummaryProvider);
     final recentTransactions = ref.watch(recentTransactionsProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final user = ref.watch(authStateProvider).valueOrNull;
+    final firstName = (user?.displayName ?? '').trim().split(' ').first;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Budget Tracker'),
+        toolbarHeight: 72,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              firstName.isEmpty ? 'Welcome back 👋' : 'Hey $firstName 👋',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            Text(
+              'Budget Tracker',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Toggle theme',
@@ -59,10 +82,10 @@ class HomeScreen extends ConsumerWidget {
           await Future.delayed(const Duration(milliseconds: 500));
         },
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, AppConstants.navClearance),
           children: [
             BalanceCard(summary: summary),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             MonthSelector(
               month: month,
               onPrevious: () => ref.read(selectedMonthProvider.notifier).previous(),
@@ -70,10 +93,10 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             if (categoryTotals.isNotEmpty) ...[
-              Text('Spending by category', style: Theme.of(context).textTheme.titleMedium),
+              const SectionTitle('Spending by category'),
               const SizedBox(height: 12),
               SizedBox(
-                height: 64,
+                height: 128,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: categoryTotals.length,
@@ -81,24 +104,22 @@ class HomeScreen extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final entry = categoryTotals.entries.elementAt(index);
                     return CategorySummaryChip(category: entry.key, amount: entry.value)
-                        .animate()
-                        .fadeIn(delay: (40 * index).ms, duration: 300.ms)
-                        .slideX(begin: 0.15, end: 0, curve: Curves.easeOut);
+                        .animate(delay: (50 * index).ms)
+                        .fadeIn(duration: 400.ms, curve: Curves.easeOutCubic)
+                        .moveX(begin: 16, end: 0, duration: 450.ms, curve: Curves.easeOutCubic);
                   },
                 ),
               ),
               const SizedBox(height: 28),
             ],
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Recent transactions', style: Theme.of(context).textTheme.titleMedium),
-                TextButton(
-                  onPressed: () => ref.read(currentTabIndexProvider.notifier).state = 1,
-                  child: const Text('See all'),
-                ),
-              ],
+            SectionTitle(
+              'Recent transactions',
+              trailing: TextButton(
+                onPressed: () => ref.read(currentTabIndexProvider.notifier).state = 1,
+                child: const Text('See all'),
+              ),
             ),
+            const SizedBox(height: 4),
             if (recentTransactions.isEmpty)
               const EmptyState(
                 icon: Icons.receipt_long_rounded,
@@ -111,16 +132,14 @@ class HomeScreen extends ConsumerWidget {
                 return TransactionTile(
                   transaction: transaction,
                   onTap: () => showAddTransactionSheet(context, transaction: transaction),
-                )
-                    .animate()
-                    .fadeIn(delay: (60 * index).ms, duration: 300.ms)
-                    .slideX(begin: 0.06, end: 0, curve: Curves.easeOut);
+                ).reveal(index + 2);
               }),
           ],
         ),
       ),
-      floatingActionButton: AnimatedFab(
-        onPressed: () => showAddTransactionSheet(context),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: AppConstants.fabNavOffset),
+        child: AnimatedFab(onPressed: () => showAddTransactionSheet(context)),
       ),
     );
   }
@@ -145,10 +164,18 @@ class _AccountMenuButton extends ConsumerWidget {
 
     return PopupMenuButton<String>(
       tooltip: 'Account',
-      icon: CircleAvatar(
-        radius: 16,
-        backgroundImage: user.photoURL != null ? NetworkImage(user.photoURL!) : null,
-        child: user.photoURL == null ? Text(initial) : null,
+      // Avatar inside a glowing gradient ring.
+      icon: Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Theme.of(context).colorScheme.primaryContainer,
+        ),
+        child: CircleAvatar(
+          radius: 16,
+          backgroundImage: user.photoURL != null ? NetworkImage(user.photoURL!) : null,
+          child: user.photoURL == null ? Text(initial) : null,
+        ),
       ),
       itemBuilder: (context) => [
         PopupMenuItem<String>(

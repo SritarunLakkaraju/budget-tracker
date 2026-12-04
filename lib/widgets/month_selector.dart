@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+import 'fx/press_scale.dart';
 import '../utils/date_utils.dart';
 
 /// Arrow-driven month switcher. The month label slides and fades in the
@@ -30,8 +32,16 @@ class _MonthSelectorState extends State<MonthSelector> {
     final scheme = Theme.of(context).colorScheme;
     final isCurrentMonth = AppDateUtils.isInMonth(DateTime.now(), widget.month);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    final money = context.moneyColors;
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: money.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: money.cardBorder),
+      ),
+      child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _NavButton(
           icon: Icons.chevron_left_rounded,
@@ -40,8 +50,7 @@ class _MonthSelectorState extends State<MonthSelector> {
             widget.onPrevious();
           },
         ),
-        SizedBox(
-          width: 180,
+        Expanded(
           child: ClipRect(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 320),
@@ -79,6 +88,7 @@ class _MonthSelectorState extends State<MonthSelector> {
                       'This month',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                             color: scheme.primary,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
                 ],
@@ -94,6 +104,7 @@ class _MonthSelectorState extends State<MonthSelector> {
           },
         ),
       ],
+      ),
     );
   }
 }
@@ -106,16 +117,17 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 22),
+    final scheme = Theme.of(context).colorScheme;
+    return PressScale(
+      onTap: onTap,
+      pressedScale: 0.9,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(12),
         ),
+        child: Icon(icon, size: 22, color: scheme.onSurface),
       ),
     );
   }

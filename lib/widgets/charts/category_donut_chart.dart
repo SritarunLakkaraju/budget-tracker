@@ -43,7 +43,7 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
               PieChart(
                 PieChartData(
                   sectionsSpace: 2,
-                  centerSpaceRadius: 62,
+                  centerSpaceRadius: 64,
                   startDegreeOffset: -90,
                   pieTouchData: PieTouchData(
                     touchCallback: (event, response) {
@@ -60,7 +60,7 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                     return PieChartSectionData(
                       value: entry.value,
                       color: color,
-                      radius: isTouched ? 46 : 38,
+                      radius: isTouched ? 34 : 28,
                       showTitle: false,
                     );
                   }),
@@ -99,7 +99,11 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
                 const SizedBox(width: 6),
                 Text(entry.key, style: Theme.of(context).textTheme.labelSmall),
               ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/transaction_filter.dart';
@@ -12,6 +11,8 @@ import '../../utils/delete_transaction_helper.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/transaction_tile.dart';
 import '../add_transaction/add_transaction_sheet.dart';
+import '../../constants/app_constants.dart';
+import '../../widgets/fx/motion.dart';
 
 /// Full transaction history, grouped by day with sticky headers. Each row
 /// is wrapped in a [Dismissible] for swipe-to-delete — Dismissible already
@@ -54,14 +55,13 @@ class TransactionsScreen extends ConsumerWidget {
                             itemBuilder: (context, index) {
                               final transaction = group.value[index];
                               return _DismissibleTransactionTile(transaction: transaction)
-                                  .animate()
-                                  .fadeIn(delay: (30 * index).ms, duration: 250.ms)
-                                  .slideX(begin: 0.05, end: 0, curve: Curves.easeOut);
+                                  .reveal(index, staggerMs: 40, maxStagger: 8);
                             },
                           ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),
                       ],
+                      const SliverToBoxAdapter(child: SizedBox(height: AppConstants.navClearance)),
                     ],
                   ),
           ),
@@ -84,13 +84,14 @@ class _DismissibleTransactionTile extends ConsumerWidget {
       key: ValueKey(transaction.id),
       direction: DismissDirection.endToStart,
       background: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: BoxDecoration(
           color: money.expenseContainer,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: Icon(Icons.delete_rounded, color: money.expense),
+        child: Icon(Icons.delete_outline_rounded, color: money.expense, size: 26),
       ),
       confirmDismiss: (_) => confirmDeleteTransaction(context, transaction),
       onDismissed: (_) {
@@ -112,24 +113,35 @@ class _DateHeaderDelegate extends SliverPersistentHeaderDelegate {
   final DateTime date;
 
   @override
-  double get minExtent => 36;
+  double get minExtent => 40;
 
   @override
-  double get maxExtent => 36;
+  double get maxExtent => 40;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final scheme = Theme.of(context).colorScheme;
+    final money = context.moneyColors;
+    // A pill-shaped sticky header — solid enough to stay readable while
+    // rows scroll underneath, without painting a full-width bar over the
+    // aurora.
     return Container(
-      color: scheme.surface,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
       alignment: Alignment.centerLeft,
-      child: Text(
-        AppDateUtils.dayHeader(date),
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: money.cardBorder),
+        ),
+        child: Text(
+          AppDateUtils.dayHeader(date),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: scheme.tertiary,
+                fontWeight: FontWeight.w800,
+              ),
+        ),
       ),
     );
   }
@@ -207,7 +219,7 @@ class _FilterBar extends ConsumerWidget {
                 final category = categories[index];
                 final selected = filter.category == category;
                 return FilterChip(
-                  label: Text(category),
+                  label: Text(category, softWrap: false, overflow: TextOverflow.visible),
                   selected: selected,
                   onSelected: (_) {
                     notifier.state = selected
@@ -234,7 +246,9 @@ class _TypeFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChoiceChip(
-      label: Text(label),
+      // The chip measures its label slightly narrower than the Google Font
+      // renders, so the default fade overflow clipped the last letter.
+      label: Text(label, softWrap: false, overflow: TextOverflow.visible),
       selected: selected,
       onSelected: (_) => onSelected(),
     );

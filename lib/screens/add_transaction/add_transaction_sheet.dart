@@ -281,13 +281,23 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
               maxLines: 2,
             ),
             const SizedBox(height: 24),
-            SizedBox(
-              height: 56,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              height: 58,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: _canSave ? scheme.primary : scheme.surfaceContainerHighest,
+                boxShadow: _canSave
+                    ? [BoxShadow(color: scheme.primary.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 6))]
+                    : null,
+              ),
               child: ElevatedButton(
                 onPressed: _canSave ? _handleSave : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: accent,
-                  disabledBackgroundColor: scheme.surfaceContainerHighest,
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.transparent,
                 ),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
@@ -330,14 +340,13 @@ class _TypeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final money = context.moneyColors;
-    final scheme = Theme.of(context).colorScheme;
     final isExpense = type == AppConstants.typeExpense;
 
     return Container(
       height: 48,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Stack(
@@ -350,9 +359,9 @@ class _TypeToggle extends StatelessWidget {
               widthFactor: 0.5,
               child: Container(
                 decoration: BoxDecoration(
-                  color: (isExpense ? money.expense : money.income).withValues(alpha: 0.16),
+                  color: money.card,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: isExpense ? money.expense : money.income, width: 1.4),
+                  boxShadow: softShadow(context, strength: 1.5),
                 ),
               ),
             ),

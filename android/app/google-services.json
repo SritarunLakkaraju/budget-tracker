@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "1181605814-vikjjf0g7m4clpk6de3ivm498jcikt14.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sritarun.budget_tracker",
+            "certificate_hash": "77ad030abb038468a6b5885b6f658804ecd2054d"
+          }
+        },
+        {
           "client_id": "1181605814-eer1uve1njr87c2mmi807f1kg25iis8f.apps.googleusercontent.com",
           "client_type": 3
         }

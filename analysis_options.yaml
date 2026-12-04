@@ -15,6 +15,8 @@ analyzer:
     # build/ during an iOS build (e.g. build/ios/SourcePackages/checkouts/...)
     # aren't part of this app and shouldn't be linted.
     - build/**
+    - android/**
+    - ios/**
 
 linter:
   # The lint rules applied to this project can be customized in the
